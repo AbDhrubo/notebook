@@ -1,21 +1,24 @@
 /// minkowski sum of two polygons in O(n)
 Poly minkowskiSum(Poly A, Poly B) {
-  int n = A.size(), m = B.size();
-  rotate(A.begin(), min_element(A.begin(), A.end()), A.end());
-  rotate(B.begin(), min_element(B.begin(), B.end()), B.end());
-  A.push_back(A[0]);
-  B.push_back(B[0]);
-  for (int i = 0; i < n; i++) A[i] = A[i + 1] - A[i];
-  for (int i = 0; i < m; i++) B[i] = B[i + 1] - B[i];
-  Poly C(n + m + 1);
-  C[0] = A.back() + B.back();
-  merge(A.begin(), A.end() - 1, B.begin(), B.end() - 1, C.begin() + 1, polarComp(Pt(0, 0), Pt(0, -1)));
-  for (int i = 1; i < C.size(); i++) C[i] = C[i] + C[i - 1];
-  C.pop_back();
+  auto lowLeft = [](Pt a, Pt b) {
+    return make_pair(a.y, a.x) < make_pair(b.y, b.x);
+  };
+  rotate(A.begin(), min_element(A.begin(), A.end(), lowLeft), A.end());
+  rotate(B.begin(), min_element(B.begin(), B.end(), lowLeft), B.end());
+  int n = A.size(), m = B.size(), i = 0, j = 0;
+  A.push_back(A[0]), A.push_back(A[1]);
+  B.push_back(B[0]), B.push_back(B[1]);
+  Poly C;
+  while(i < n || j < m) {
+    C.push_back(A[i] + B[j]);
+    Ti c = crs(A[i + 1] - A[i], B[j + 1] - B[j]);
+    int s = dcmp(c);
+    if(s >= 0 && i < n) ++i;
+    if(s <= 0 && j < m) ++j;
+  }
   return C;
 }
 void rotatingCalipersGetRectangle(Pt* p, int n, Tf& area, Tf& perimeter) {
-  using Linear::disPtLine;
   p[n] = p[0];
   int l = 1, r = 1, j = 1;
   area = perimeter = 1e100;
@@ -31,17 +34,17 @@ void rotatingCalipersGetRectangle(Pt* p, int n, Tf& area, Tf& perimeter) {
   }
 }
 // returns the left side of polygon u after cutting it by ray a->b
-Poly cutPoly(Poly u, Pt a, Pt b) {
-  using Linear::lineLineIntscn, Linear::onSeg;
+Poly cutPoly(const Poly &u, Pt a, Pt b) {
   Poly ret;
   int n = u.size();
   for(int i = 0; i < n; i++) {
     Pt c = u[i], d = u[(i + 1) % n];
-    if(dcmp(crs(b-a, c-a)) >= 0) ret.push_back(c);
-    if(dcmp(crs(b-a, d-c)) != 0) {
+    int sc = dcmp(crs(b - a, c - a)), sd = dcmp(crs(b - a, d - a));
+    if(sc >= 0) ret.push_back(c);
+    if(sc * sd < 0) {            // strict crossing only
       Pt t;
       lineLineIntscn(a, b - a, c, d - c, t);
-      if(onSeg(t, Seg(c, d))) ret.push_back(t);
+      ret.push_back(t);
     }
   }
   return ret;

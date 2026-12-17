@@ -31,7 +31,6 @@ int convexHull(Poly p, Poly &ch) {
 //  1 if o is strictly outside p
 // computes via winding numbers
 int ptInPoly(Pt o, Poly p) {
-  using Linear::onSeg;
   int wn = 0, n = p.size();
   for(int i = 0; i < n; i++) {
     int j = (i + 1) % n;
@@ -47,7 +46,6 @@ int ptInPoly(Pt o, Poly p) {
 // returns the longest line segs of l that is inside or on the
 // simply polygon p. O(n lg n). TESTED: TIMUS 1955
 Tf longestSegInPoly(Line l, const Poly &p) {
-  using Linear::lineLineIntscn;
   int n = p.size();
   vector<pair<Tf, int>> ev;
   for(int i=0; i<n; ++i) {

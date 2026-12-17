@@ -7,16 +7,17 @@ vec_p crcLineIntscn(Crc c, Line l) {
   Pt b = l.b - l.a, a = l.a - c.o;
   Tf A = dot(b, b), B = dot(a, b);
   Tf C = dot(a, a) - c.r * c.r, D = B*B - A*C;
-  if (D < -EPS) return ret;
-  ret.push_back(l.a + b * (-B - sqrt(D + EPS)) / A);
-  if (D > EPS)
-    ret.push_back(l.a + b * (-B + sqrt(D)) / A);
+  // D = A * (r^2 - h^2), so compare against EPS * A (scale-free)
+  if (D < -EPS * A) return ret;
+  Tf sq = sqrt(max(D, (Tf)0));
+  ret.push_back(l.a + b * ((-B - sq) / A));
+  if (D > EPS * A)
+    ret.push_back(l.a + b * ((-B + sq) / A));
   return ret;
 }
 // signed area of intersection of crc(c.o, c.r) &&
 // tri(c.o, s.a, s.b) [crs(a-o, b-o)/2]
 Tf crcTriIntscnArea(Crc c, Seg s) {
-  using Linear::disPtSeg;
   Tf OA = len(c.o - s.a);
   Tf OB = len(c.o - s.b);
   // sector
@@ -27,7 +28,11 @@ Tf crcTriIntscnArea(Crc c, Seg s) {
     return crs(c.o - s.b, s.a - s.b) / 2.0;
   // three part: (A, a) (a, b) (b, B)
   vec_p Sect = crcLineIntscn(c, s);
-  return crcTriIntscnArea(c, Seg(s.a, Sect[0])) + crcTriIntscnArea(c, Seg(Sect[0], Sect[1])) + crcTriIntscnArea(c, Seg(Sect[1], s.b));
+  if(Sect.size() < 2)  // grazing / degenerate: treat as pure sector
+    return angleBetween(s.a-c.o, s.b-c.o) * (c.r * c.r) / 2.0;
+  return crcTriIntscnArea(c, Seg(s.a, Sect[0])) +
+         crcTriIntscnArea(c, Seg(Sect[0], Sect[1])) +
+         crcTriIntscnArea(c, Seg(Sect[1], s.b));
 }
 // area of intersecion of crc(c.o, c.r) && simple polyson(p[])
 // Tested : https://codeforces.com/gym/100204/problem/F - Little Mammoth
@@ -54,27 +59,30 @@ int crcCrcPosition(Crc c1, Crc c2) {
 vec_p crcCrcIntscn(Crc c1, Crc c2) {
   vec_p ret;
   Tf d = len(c1.o - c2.o);
-  if(dcmp(d) == 0) return ret;
+  if(dcmp(d) == 0) return ret;   // concentric (identical circles: infinite, not handled)
   if(dcmp(c1.r + c2.r - d) < 0) return ret;
   if(dcmp(abs(c1.r - c2.r) - d) > 0) return ret;
-  Pt v = c2.o - c1.o;
-  Tf co = (c1.r * c1.r + sqlen(v) - c2.r * c2.r) / (2 * c1.r * len(v));
-  Tf si = sqrt(abs(1.0 - co * co));
-  Pt p1 = scale(rotatePrecise(v, co, -si), c1.r) + c1.o;
-  Pt p2 = scale(rotatePrecise(v, co, si), c1.r) + c1.o;
-  ret.push_back(p1);
-  if(p1 != p2) ret.push_back(p2);
+  Pt u = (c2.o - c1.o) / d;
+  Tf x = (c1.r * c1.r + d * d - c2.r * c2.r) / (2 * d);  // distance along c1.o -> c2.o
+  Pt m = c1.o + u * x;
+  bool tangent = dcmp(c1.r + c2.r - d) == 0 || dcmp(abs(c1.r - c2.r) - d) == 0;
+  Tf h2 = c1.r * c1.r - x * x;
+  if(tangent || h2 <= 0) { ret.push_back(m); return ret; }
+  Tf h = sqrt(h2);
+  ret.push_back(m - rotate90(u) * h);   // same order as before
+  ret.push_back(m + rotate90(u) * h);
   return ret;
 }
 // intersection area between two crcs c1, c2
 Tf crcCrcIntscnArea(Crc c1, Crc c2) {
   Pt AB = c2.o - c1.o;
   Tf d = len(AB);
-  if(d >= c1.r + c2.r) return 0;
-  if(d + c1.r <= c2.r) return PI * c1.r * c1.r;
-  if(d + c2.r <= c1.r) return PI * c2.r * c2.r;
-  Tf alpha1 = acos((c1.r * c1.r + d * d - c2.r * c2.r) / (2.0 * c1.r * d));
-  Tf alpha2 = acos((c2.r * c2.r + d * d - c1.r * c1.r) / (2.0 * c2.r * d));
+  if(dcmp(d - c1.r - c2.r) >= 0) return 0;
+  if(dcmp(d + c1.r - c2.r) <= 0) return PI * c1.r * c1.r;
+  if(dcmp(d + c2.r - c1.r) <= 0) return PI * c2.r * c2.r;
+  auto cl = [](Tf x) { return max((Tf)-1, min((Tf)1, x)); };
+  Tf alpha1 = acos(cl((c1.r * c1.r + d * d - c2.r * c2.r) / (2.0 * c1.r * d)));
+  Tf alpha2 = acos(cl((c2.r * c2.r + d * d - c1.r * c1.r) / (2.0 * c2.r * d)));
   return c1.sector(2 * alpha1) + c2.sector(2 * alpha2);
 }
 // returns tangents from a pt p to crc c
@@ -82,27 +90,24 @@ vec_p ptCrcTngs(Pt p, Crc c) {
   vec_p ret;
   Pt u = c.o - p;
   Tf d = len(u);
-  if(d < c.r) ;
-  else if(dcmp(d - c.r) == 0) {
-    ret = { rotate(u, PI / 2) };
-  }
+  int s = dcmp(d - c.r);
+  if(s < 0) return ret;                        // strictly inside
+  if(s == 0) ret.push_back(rotate(u, PI / 2)); // on the circle
   else {
     Tf ang = asin(c.r / d);
     ret = { rotate(u, -ang), rotate(u, ang) };
   }
   return ret;
 }
-// returns the pts on tangents that touches the crc
 vec_p ptCrcTngPts(Pt p, Crc c) {
   Pt u = p - c.o;
   Tf d = len(u);
-  if(d < c.r) return {};
-  else if(dcmp(d - c.r) == 0)   return {c.o + u};
-  else {
-    Tf ang = acos(c.r / d);
-    u = u / len(u) * c.r;
-    return { c.o + rotate(u, -ang), c.o + rotate(u, ang) };
-  }
+  int s = dcmp(d - c.r);
+  if(s < 0) return {};
+  if(s == 0) return {c.o + u};
+  Tf ang = acos(c.r / d);
+  u = u / d * c.r;
+  return { c.o + rotate(u, -ang), c.o + rotate(u, ang) };
 }
 // for two crcs c1 && c2, returns two list of pts a && b
 // such that a[i] is on c1 && b[i] is c2 && for every i
@@ -110,41 +115,38 @@ vec_p ptCrcTngPts(Pt p, Crc c) {
 // CAUTION: a[i] = b[i] in case they touch | -1 for c1 = c2
 int crcCrcTngPts(Crc c1, Crc c2, vec_p &a, vec_p &b) {
   a.clear(), b.clear();
-  int cnt = 0;
-  if(dcmp(c1.r - c2.r) < 0) {
-    swap(c1, c2); swap(a, b);
-  }
+  bool sw = false;
+  if(dcmp(c1.r - c2.r) < 0) { swap(c1, c2); sw = true; }
   Tf d2 = sqlen(c1.o - c2.o);
   Tf rdif = c1.r - c2.r, rsum = c1.r + c2.r;
   if(dcmp(d2 - rdif * rdif) < 0) return 0;
   if(dcmp(d2) == 0 && dcmp(c1.r - c2.r) == 0) return -1;
+  int cnt = 0;
   Tf base = angle(c2.o - c1.o);
   if(dcmp(d2 - rdif * rdif) == 0) {
     a.push_back(c1.pt(base));
     b.push_back(c2.pt(base));
     cnt++;
-    return cnt;
+  } else {
+    Tf angO = acos((c1.r - c2.r) / sqrt(d2));
+    a.push_back(c1.pt(base + angO));
+    b.push_back(c2.pt(base + angO));
+    a.push_back(c1.pt(base - angO));
+    b.push_back(c2.pt(base - angO));
+    cnt += 2;
+    if(dcmp(d2 - rsum * rsum) == 0) {
+      a.push_back(c1.pt(base));
+      b.push_back(c2.pt(PI + base));
+      cnt++;
+    } else if(dcmp(d2 - rsum * rsum) > 0) {
+      Tf angI = acos((c1.r + c2.r) / sqrt(d2));
+      a.push_back(c1.pt(base + angI));
+      b.push_back(c2.pt(PI + base + angI));
+      a.push_back(c1.pt(base - angI));
+      b.push_back(c2.pt(PI + base - angI));
+      cnt += 2;
+    }
   }
-  Tf ang = acos((c1.r - c2.r) / sqrt(d2));
-  a.push_back(c1.pt(base + ang));
-  b.push_back(c2.pt(base + ang));
-  cnt++;
-  a.push_back(c1.pt(base - ang));
-  b.push_back(c2.pt(base - ang));
-  cnt++;
-  if(dcmp(d2 - rsum * rsum) == 0) {
-    a.push_back(c1.pt(base));
-    b.push_back(c2.pt(PI + base));
-    cnt++;
-  }
-  else if(dcmp(d2 - rsum * rsum) > 0) {
-    Tf ang = acos((c1.r + c2.r) / sqrt(d2));
-    a.push_back(c1.pt(base + ang));
-    b.push_back(c2.pt(PI + base + ang));
-    cnt++;
-    a.push_back(c1.pt(base - ang));
-    b.push_back(c2.pt(PI + base - ang));
-    cnt++;
-  }
+  if(sw) swap(a, b);   // a[i] always on the ORIGINAL c1
   return cnt;
 }

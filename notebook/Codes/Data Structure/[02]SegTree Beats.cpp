@@ -1,9 +1,7 @@
 const int N = 2e5 + 5;
 LL mx[4 * N], mn[4 * N], smx[4 * N], smn[4 * N], sum[4 * N], add[4 * N];
 int mxcnt[4 * N], mncnt[4 * N];
-
 int L, R;
-
 void applyMax(int u, LL x) {
   sum[u] += mncnt[u] * (x - mn[u]);
   if (mx[u] == mn[u]) mx[u] = x;
@@ -32,19 +30,16 @@ void push(int u, int tl, int tr) {
   }
   if (mx[u] < mx[lft]) applyMin(lft, mx[u]);
   if (mx[u] < mx[ryt]) applyMin(ryt, mx[u]);
-
   if (mn[u] > mn[lft]) applyMax(lft, mn[u]);
   if (mn[u] > mn[ryt]) applyMax(ryt, mn[u]);
 }
 void merge(int u) {
   int lft = u << 1, ryt = lft | 1;
   sum[u] = sum[lft] + sum[ryt];
-
   mx[u] = max(mx[lft], mx[ryt]);
   smx[u] = max(smx[lft], smx[ryt]);
   if (mx[lft] != mx[ryt]) smx[u] = max(smx[u], min(mx[lft], mx[ryt]));
   mxcnt[u] = (mx[u] == mx[lft]) * mxcnt[lft] + (mx[u] == mx[ryt]) * mxcnt[ryt];
-
   mn[u] = min(mn[lft], mn[ryt]);
   smn[u] = min(smn[lft], smn[ryt]);
   if (mn[lft] != mn[ryt]) smn[u] = min(smn[u], max(mn[lft], mn[ryt]));

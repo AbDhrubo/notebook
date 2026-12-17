@@ -14,7 +14,6 @@ struct update {
 } Up[N];
 int qi = 0, ui = 0;
 int l = 1, r = 0, t = 0;
-
 void add(int idx) {
   --cnt[freq[arr[idx]]];
   freq[arr[idx]]++;

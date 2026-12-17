@@ -12,7 +12,6 @@ int build(int st, int en) {
     val = tr[l].val + tr[r].val;
     return u;
 }
-
 int update(int pre, int st, int en, int idx, int v) {
     int u = ++ptr;
     tr[u] = tr[pre];

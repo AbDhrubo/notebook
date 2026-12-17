@@ -1,7 +1,6 @@
 // define +, -, * for (PLL, LL) and (PLL, PLL), % for (PLL, PLL);
 PLL base(1949313259, 1997293877);
 PLL mod(2091573227, 2117566807);
-
 PLL power(PLL a, LL p) {
   PLL ans = PLL(1, 1);
   for(; p; p >>= 1, a = a * a % mod) {
@@ -9,12 +8,10 @@ PLL power(PLL a, LL p) {
   }
   return ans;
 }
-
 PLL inverse(PLL a) { return power(a, (mod.ff - 1) * (mod.ss - 1) - 1); }
 PLL inv_base = inverse(base);
 PLL val;
 vector<PLL> P;
-
 void hash_init(int n) {
   P.resize(n + 1);
   P[0] = PLL(1, 1);

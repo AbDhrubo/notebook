@@ -8,4 +8,3 @@ void mobius() {
       for (int j = i + i; j < N; j += i) mob[j] -= mob[i];
     }
 }
-

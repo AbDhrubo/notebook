@@ -71,4 +71,3 @@ void solve() {
   cin >> n;
   cout << rec.work(v, n - 1) << endl;
 }
-

@@ -1,6 +1,5 @@
 const LL N = 1 << 18;
 const LL MOD = 786433;
-
 vector<LL> P[N];
 LL rev[N], w[N | 1], a[N], b[N], inv_n, g;
 LL Pow(LL b, LL p) {
@@ -59,17 +58,14 @@ vector<LL> mul(vector<LL> p, vector<LL> q) {
   LL t = n + m - 1, sz = 1;
   while (sz < t) sz <<= 1;
   prepare(sz);
-
   for (LL i = 0; i < n; i++) a[i] = p[i];
   for (LL i = 0; i < m; i++) b[i] = q[i];
   for (LL i = n; i < sz; i++) a[i] = 0;
   for (LL i = m; i < sz; i++) b[i] = 0;
-
   NTT(a, sz);
   NTT(b, sz);
   for (LL i = 0; i < sz; i++) a[i] = (a[i] * b[i]) % MOD;
   NTT(a, sz, 1);
-
   vector<LL> c(a, a + sz);
   while (c.size() && c.back() == 0) c.pop_back();
   return c;

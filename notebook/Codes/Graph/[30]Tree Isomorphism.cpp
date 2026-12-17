@@ -11,7 +11,6 @@ int dfs(int u, int p) {
     }
   }
   if (!cnt) return 1;
-
   sort(vs.begin(), vs.end());
   string s = "0";
   for (auto i : vs) s += to_string(i);

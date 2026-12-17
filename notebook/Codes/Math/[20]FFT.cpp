@@ -1,7 +1,6 @@
 using CD = complex<double>;
 typedef long long LL;
 const double PI = acos(-1.0L);
-
 int N;
 vector<int> perm;
 vector<CD> wp[2];

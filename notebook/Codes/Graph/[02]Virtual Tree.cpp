@@ -2,7 +2,6 @@ namespace lca1 {
 int st[N], lvl[N];
 int tbl[B][2 * N];
 int t = 0;
-
 void dfs(int u, int p, Tree &T) {
   st[u] = t;
   tbl[0][t++] = u;
@@ -16,7 +15,6 @@ void dfs(int u, int p, Tree &T) {
 int low(int u, int v) {
   return make_pair(lvl[u], u) < make_pair(lvl[v], v) ? u : v;
 }
-
 void makeTable(int n) {
   int m = 2 * n - 1;
   for(int b = 1; b < B; b++) {
@@ -25,7 +23,6 @@ void makeTable(int n) {
     }
   }
 }
-
 int lca(int u, int v) {
   int l = st[u], r = st[v];
   if(l > r) swap(l, r);
@@ -42,7 +39,6 @@ void init(int root, Tree &T) {
 namespace vt {
 int st[N], en[N], t;
 vector <int> adj[N];
-
 void dfs(int u, int p, Tree &T) {
   st[u] = t++;
   for(int v: T[u]) if(v != p) dfs(v, u, T);
@@ -54,7 +50,6 @@ bool comp(int u, int v) {
 bool isAncestor(int u, int p) {
   return st[p] <= st[u] and en[u] <= en[p];
 }
-
 void construct(vector <int> &nodes) {
   sort(nodes.begin(), nodes.end(), comp);
   int n = nodes.size();
@@ -78,7 +73,6 @@ void clear(vector <int> &nodes) {
       adj[u].clear();
   }
 }
-
 void init(int root, Tree &T) {
   lca1 :: init(root, T);
   t = 0;

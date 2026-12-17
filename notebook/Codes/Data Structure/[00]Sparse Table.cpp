@@ -2,7 +2,6 @@ template <typename T> struct sparse_table {
 	vector <vector<T>> tbl;
 	function < T(T, T) > f;
 	T id;
-
 	sparse_table(const vector <T> &v, function <T(T, T)> _f, T _id) : f(_f), id(_id) {
         int n = (int) v.size(), b = __lg(n);
         tbl.assign(b + 1, v);

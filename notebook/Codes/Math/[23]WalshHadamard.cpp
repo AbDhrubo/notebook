@@ -5,7 +5,6 @@ typedef long long LL;
 // #define bitwiseAND 2
 // #define bitwiseOR 3
 const LL MOD = 30011;
-
 LL BigMod(LL b, LL p) {
   LL ret = 1;
   while (p > 0) {
@@ -17,22 +16,18 @@ LL BigMod(LL b, LL p) {
   }
   return ret % MOD;
 }
-
 void FWHT(vector<LL>& p, bool inverse) {
   LL n = p.size();
   assert((n & (n - 1)) == 0);
-
   for (LL len = 1; 2 * len <= n; len <<= 1) {
     for (LL i = 0; i < n; i += len + len) {
       for (LL j = 0; j < len; j++) {
         LL u = p[i + j];
         LL v = p[i + len + j];
-
 #ifdef bitwiseXOR
         p[i + j] = (u + v) % MOD;
         p[i + len + j] = (u - v + MOD) % MOD;
 #endif  // bitwiseXOR
-
 #ifdef bitwiseAND
         if (!inverse) {
           p[i + j] = v % MOD;
@@ -42,7 +37,6 @@ void FWHT(vector<LL>& p, bool inverse) {
           p[i + len + j] = u % MOD;
         }
 #endif  // bitwiseAND
-
 #ifdef bitwiseOR
         if (!inverse) {
           p[i + j] = u + v;
@@ -55,7 +49,6 @@ void FWHT(vector<LL>& p, bool inverse) {
       }
     }
   }
-
 #ifdef bitwiseXOR
   if (inverse) {
     LL val = BigMod(n, MOD - 2);  // Option 2: Exclude

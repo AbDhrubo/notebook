@@ -111,16 +111,13 @@ int extremePt(const Poly &poly, Pt u = Pt(0, 1)) {
 vector<int> lineConvexPolyIntscn(const Poly &p, Line l) {
   assert((int) p.size() >= 3);
   assert(l.a != l.b);
-
   int n = p.size();
   vector<int> ret;
-
   Pt v = l.b - l.a;
   int lf = extremePt(p, rotate90(v));
   int rt = extremePt(p, rotate90(v) * Ti(-1));
   int olf = ornt(l.a, l.b, p[lf]);
   int ort = ornt(l.a, l.b, p[rt]);
-
   if(!olf || !ort) {
     int idx = (!olf ? lf : rt);
     if(ornt(l.a, l.b, p[(idx - 1 + n) % n]) == 0)
@@ -176,7 +173,6 @@ Pt ptPolyTng(const Poly &pt, Pt Q, int dir, int lo, int hi) {
       else  lo = mid + 1;
     }
   }
-
   Pt ret = pt[lo];
   for(int i = lo + 1; i <= hi; i++) ret = better(ret, pt[i], Q, dir);
   return ret;

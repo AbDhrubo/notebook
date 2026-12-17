@@ -2,7 +2,6 @@ typedef double Tf;
 typedef Tf Ti;      /// use long long for exactness
 const Tf PI = acos(-1), EPS = 1e-9;
 int dcmp(Tf x) { return abs(x) < EPS ? 0 : (x<0 ? -1 : 1);}
-
 struct Pt {
   Ti x, y;
   Pt(Ti x = 0, Ti y = 0) : x(x), y(y) {}
@@ -11,7 +10,6 @@ struct Pt {
   Pt operator * (const long long u) const { return Pt(x * u, y * u); }
   Pt operator * (const Tf u) const { return Pt(x * u, y * u); }
   Pt operator / (const Tf u) const { return Pt(x / u, y / u); }
-
   bool operator == (const Pt& u) const { return dcmp(x - u.x) == 0 && dcmp(y - u.y) == 0; }
   bool operator != (const Pt& u) const { return !(*this == u); }
   bool operator < (const Pt& u) const { return dcmp(x - u.x) < 0 || (dcmp(x - u.x) == 0 && dcmp(y - u.y) < 0); }
@@ -19,7 +17,6 @@ struct Pt {
   friend ostream &operator << (ostream &os, const Pt &p) { return os << p.x << " " << p.y; }
 };
 using vec_p = vector<Pt>;
-
 Ti dot(Pt a, Pt b) { return a.x * b.x + a.y * b.y; }
 Ti crs(Pt a, Pt b) { return a.x * b.y - a.y * b.x; }
 Tf len(Pt a) { return sqrt(dot(a, a)); }

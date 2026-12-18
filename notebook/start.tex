@@ -1,58 +1,56 @@
 \documentclass[a4paper,11pt,oneside]{article}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath}
-\usepackage{listings}
-\usepackage{graphicx}
-\usepackage{multicol}
-\usepackage[utf8]{inputenc}
+\usepackage{fontspec}                 % lualatex; replaces inputenc
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,listings,graphicx,multicol,verbatim,fancyhdr,titlesec,pdflscape,geometry}
 \usepackage[english]{babel}
-\usepackage[usenames,dvipsnames]{color}
-\usepackage{verbatim}
-\usepackage{hyperref}
-\usepackage{geometry}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage{pdflscape}
-\geometry{verbose,\ORT,a4paper,tmargin=1.0cm,bmargin=.5cm,lmargin=.5cm,rmargin=.5cm, headsep=.5cm}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\geometry{verbose,\ORT,a4paper,tmargin=1.2cm,bmargin=.7cm,lmargin=.8cm,rmargin=.8cm,headsep=.5cm}
 
-\definecolor{dkgreen}{rgb}{0,0.6,0}
-\definecolor{gray}{rgb}{0.5,0.5,0.5}
-\definecolor{mauve}{rgb}{0.58,0,0.82}
+% palette (grayscale, for B/W printing)
+\definecolor{nb-accent}{gray}{0.15}
+\definecolor{nb-bg}{gray}{0.96}
+\definecolor{nb-rule}{gray}{0.65}
+\definecolor{nb-kw}{gray}{0}
+\definecolor{nb-comment}{gray}{0.40}
+\definecolor{nb-string}{gray}{0.20}
 
-\lstset{frame=tb,
+% code blocks
+\lstset{
   language=C++,
-  aboveskip=1mm,
-  belowskip=1mm,
-  showstringspaces=false,
-  columns=flexible,
   basicstyle={\FSZ\ttfamily},
-  numbers=none,
-  keywordstyle=\color{blue},
-  commentstyle=\color{dkgreen},
-  stringstyle=\color{mauve},
-  breaklines=true,
-  breakatwhitespace=false,
-  tabsize=1
+  columns=flexible,
+  backgroundcolor=\color{nb-bg},
+  frame=single, rulecolor=\color{nb-rule}, framerule=0.4pt, framesep=1mm,
+  aboveskip=2mm, belowskip=2mm,
+  keywordstyle=\color{nb-kw}\bfseries,
+  commentstyle=\color{nb-comment}\itshape,
+  stringstyle=\color{nb-string}\ttfamily,
+  showstringspaces=false, numbers=none,
+  breaklines=true, breakatwhitespace=false, tabsize=1
 }
 
+% header
 \fancyhf{}
-\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{nb-accent}\leaders\hrule height \headrulewidth\hfill}}
 \pagestyle{fancy}
-\lhead{\large{\textbf{\TEAM}, \textbf{\UNI}}}
-\rhead{\thepage}
+\lhead{\large\color{nb-accent}\textbf{\TEAM}\ \textcolor{nb-comment}{|}\ \UNI}
+\rhead{\large\textbf{\thepage}}
 
-\titleformat*{\section}{\large\bfseries}
-\titleformat*{\subsection}{\normalsize\bfseries}
-\titleformat*{\subsubsection}{\normalsize}
-\titlespacing*{\section}
-{0pt}{0ex}{0ex}
-\titlespacing*{\subsection}
-{0pt}{0ex}{0ex}
-\titlespacing*{\subsubsection}
-{0pt}{0ex}{0ex}
-\setlength{\columnsep}{0.05in}
-\setlength{\columnseprule}{1px}
+% section titles
+\titleformat{\section}{\large\bfseries\color{nb-accent}}{\thesection}{0.5em}{}[{\color{nb-rule}\titlerule}]
+\titleformat{\subsection}{\normalsize\bfseries\color{nb-accent}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1ex}{0.6ex}
+\titlespacing*{\subsubsection}{0pt}{0.8ex}{0.4ex}
 
+% columns and TOC
+\setlength{\columnsep}{0.1in}
+\setlength{\columnseprule}{0.4pt}
+\def\columnseprulecolor{\color{nb-rule}}
+\setcounter{tocdepth}{2}
 
 \begin{document}
 
@@ -63,4 +61,3 @@
 \pagenumbering{arabic}
 \lstloadlanguages{C++,Java}
 \input{Extra/build-file}
-

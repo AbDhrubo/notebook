@@ -1,63 +1,61 @@
-\newcommand\TEAM{IUT\textunderscore Shongshoptok}
+\newcommand\TEAM{IUT\textunderscore SongShopTalk}
 \newcommand\UNI{Islamic University of Technology}
 \newcommand\COLS{3}
 \newcommand\ORT{landscape}
 \newcommand\FSZ{\footnotesize}
 \documentclass[a4paper,11pt,oneside]{article}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath}
-\usepackage{listings}
-\usepackage{graphicx}
-\usepackage{multicol}
-\usepackage[utf8]{inputenc}
+\usepackage{fontspec}                 % lualatex; replaces inputenc
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,listings,graphicx,multicol,verbatim,fancyhdr,titlesec,pdflscape,geometry}
 \usepackage[english]{babel}
-\usepackage[usenames,dvipsnames]{color}
-\usepackage{verbatim}
-\usepackage{hyperref}
-\usepackage{geometry}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage{pdflscape}
-\geometry{verbose,\ORT,a4paper,tmargin=1.0cm,bmargin=.5cm,lmargin=.5cm,rmargin=.5cm, headsep=.5cm}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\geometry{verbose,\ORT,a4paper,tmargin=1.2cm,bmargin=.7cm,lmargin=.8cm,rmargin=.8cm,headsep=.5cm}
 
-\definecolor{dkgreen}{rgb}{0,0.6,0}
-\definecolor{gray}{rgb}{0.5,0.5,0.5}
-\definecolor{mauve}{rgb}{0.58,0,0.82}
+% palette (grayscale, for B/W printing)
+\definecolor{nb-accent}{gray}{0.15}
+\definecolor{nb-bg}{gray}{0.96}
+\definecolor{nb-rule}{gray}{0.65}
+\definecolor{nb-kw}{gray}{0}
+\definecolor{nb-comment}{gray}{0.40}
+\definecolor{nb-string}{gray}{0.20}
 
-\lstset{frame=tb,
+% code blocks
+\lstset{
   language=C++,
-  aboveskip=1mm,
-  belowskip=1mm,
-  showstringspaces=false,
-  columns=flexible,
   basicstyle={\FSZ\ttfamily},
-  numbers=none,
-  keywordstyle=\color{blue},
-  commentstyle=\color{dkgreen},
-  stringstyle=\color{mauve},
-  breaklines=true,
-  breakatwhitespace=false,
-  tabsize=1
+  columns=flexible,
+  backgroundcolor=\color{nb-bg},
+  frame=single, rulecolor=\color{nb-rule}, framerule=0.4pt, framesep=1mm,
+  aboveskip=2mm, belowskip=2mm,
+  keywordstyle=\color{nb-kw}\bfseries,
+  commentstyle=\color{nb-comment}\itshape,
+  stringstyle=\color{nb-string}\ttfamily,
+  showstringspaces=false, numbers=none,
+  breaklines=true, breakatwhitespace=false, tabsize=1
 }
 
+% header
 \fancyhf{}
-\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{nb-accent}\leaders\hrule height \headrulewidth\hfill}}
 \pagestyle{fancy}
-\lhead{\large{\textbf{\TEAM}, \textbf{\UNI}}}
-\rhead{\thepage}
+\lhead{\large\color{nb-accent}\textbf{\TEAM}\ \textcolor{nb-comment}{|}\ \UNI}
+\rhead{\large\textbf{\thepage}}
 
-\titleformat*{\section}{\large\bfseries}
-\titleformat*{\subsection}{\normalsize\bfseries}
-\titleformat*{\subsubsection}{\normalsize}
-\titlespacing*{\section}
-{0pt}{0ex}{0ex}
-\titlespacing*{\subsection}
-{0pt}{0ex}{0ex}
-\titlespacing*{\subsubsection}
-{0pt}{0ex}{0ex}
-\setlength{\columnsep}{0.05in}
-\setlength{\columnseprule}{1px}
+% section titles
+\titleformat{\section}{\large\bfseries\color{nb-accent}}{\thesection}{0.5em}{}[{\color{nb-rule}\titlerule}]
+\titleformat{\subsection}{\normalsize\bfseries\color{nb-accent}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1ex}{0.6ex}
+\titlespacing*{\subsubsection}{0pt}{0.8ex}{0.4ex}
 
+% columns and TOC
+\setlength{\columnsep}{0.1in}
+\setlength{\columnseprule}{0.4pt}
+\def\columnseprulecolor{\color{nb-rule}}
+\setcounter{tocdepth}{2}
 
 \begin{document}
 
@@ -67,9 +65,7 @@
 \newpage
 \pagenumbering{arabic}
 \lstloadlanguages{C++,Java}
-\input{Extra/build-file}
-
-\section{All Macros}
+\input{Extra/build-file}\section{All Macros}
 \begin{lstlisting}
 /*--- DEBUG TEMPLATE STARTS HERE ---*/
 void show(int x) {cerr << x;}
@@ -131,26 +127,18 @@ int main() {
 \section{DP}
 \subsection{1D-1D}
 \begin{lstlisting}
-/// Author: anachor
-
-#include <bits/stdc++.h>
-using namespace std;
-
 /// Solves dp[i] = min(dp[j] + cost(j+1, i)) given that cost() is QF
 long long solve1D(int n, long long cost(int, int)) {
  vector<long long> dp(n + 1), opt(n + 1);
  deque<pair<int, int>> dq;
  dq.push_back({0, 1});
  dp[0] = 0;
-
  for (int i = 1; i <= n; i++) {
   opt[i] = dq.front().first;
   dp[i] = dp[opt[i]] + cost(opt[i] + 1, i);
   if (i == n) break;
-
   dq[0].second++;
   if (dq.size() > 1 && dq[0].second == dq[1].second) dq.pop_front();
-
   int en = n;
   while (dq.size()) {
    int o = dq.back().first, st = dq.back().second;
@@ -174,42 +162,28 @@ long long solve1D(int n, long long cost(int, int)) {
  }
  return dp[n];
 }
-
-/// Solves https://open.kattis.com/problems/coveredwalkway
 const int N = 1e6 + 7;
 long long x[N];
 int c;
 long long cost(int l, int r) { return (x[r] - x[l]) * (x[r] - x[l]) + c; }
-
 int main() {
- ios::sync_with_stdio(false);
- cin.tie(0);
-
  int n;
  cin >> n >> c;
  for (int i = 1; i <= n; i++) cin >> x[i];
  cout << solve1D(n, cost) << endl;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Convex Hull Trick}
 \begin{lstlisting}
-#include <bits/stdc++.h>
-using namespace std;
-
 using LL = long long;
-
 const int N = 3e5 + 9;
 const int M = 1e9 + 7;
-
 struct CHT {
  vector<LL> m, b;
  int ptr = 0;
-
  bool bad(int l1, int l2, int l3) {
   return 1.0 * (b[l3] - b[l1]) * (m[l1] - m[l2]) <= 1.0 * (b[l2] - b[l1]) * (m[l1] - m[l3]);  //(slope dec+query min),(slope inc+query max)
   return 1.0 * (b[l3] - b[l1]) * (m[l1] - m[l2]) > 1.0 * (b[l2] - b[l1]) * (m[l1] - m[l3]);  //(slope dec+query max), (slope inc+query min)
  }
-
  void add(LL _m, LL _b) {
   m.push_back(_m);
   b.push_back(_b);
@@ -220,26 +194,21 @@ struct CHT {
    b.erase(b.end() - 2);
   }
  }
-
  LL f(int i, LL x) { return m[i] * x + b[i]; }
-
  //(slope dec+query min), (slope inc+query max) -> x increasing
  //(slope dec+query max), (slope inc+query min) -> x decreasing
-
  LL query(LL x) {
   if (ptr >= m.size()) ptr = m.size() - 1;
   while (ptr < m.size() - 1 && f(ptr + 1, x) < f(ptr, x)) ptr++;
   return f(ptr, x);
  }
-
  LL bs(int l, int r, LL x) {
   int mid = (l + r) / 2;
   if (mid + 1 < m.size() && f(mid + 1, x) < f(mid, x)) return bs(mid + 1, r, x);  // > for max
   if (mid - 1 >= 0 && f(mid - 1, x) < f(mid, x)) return bs(l, mid - 1, x);  // > for max
   return f(mid, x);
  }
-};
-\end{lstlisting}
+};\end{lstlisting}
 \subsection{Divide and Conquer dp}
 \begin{lstlisting}
 const int K = 805, N = 4005;
@@ -272,13 +241,10 @@ LL dnc_dp(int k, int n) {
 \subsection{Dynamic CHT}
 \begin{lstlisting}
 typedef long long LL;
-
 const LL IS_QUERY = -(1LL << 62);
-
 struct line {
  LL m, b;
  mutable function <const line*()> succ;
-
  bool operator < (const line &rhs) const {
   if (rhs.b != IS_QUERY) return m < rhs.m;
   const line *s = succ();
@@ -287,7 +253,6 @@ struct line {
   return b - s -> b < (s -> m - m) * x;
  }
 };
-
 struct HullDynamic : public multiset <line> { 
  bool bad (iterator y) {
   auto z = next(y);
@@ -299,7 +264,6 @@ struct HullDynamic : public multiset <line> {
   if (z == end()) return y -> m == x -> m && y -> b <= x -> b;
   return 1.0 * (x -> b - y -> b) * (z -> m - y -> m) >= 1.0 * (y -> b - z -> b) * (y -> m - x -> m);
  }
-
  void insert_line (LL m, LL b) {
   auto y = insert({m, b});
   y -> succ = [=] {return next(y) == end() ? 0 : &*next(y);};
@@ -307,13 +271,11 @@ struct HullDynamic : public multiset <line> {
   while (next(y) != end() && bad(next(y))) erase(next(y));
   while (y != begin() && bad(prev(y))) erase(prev(y));
  }
-
  LL eval (LL x) {
   auto l = *lower_bound((line) {x, IS_QUERY});
   return l.m * x + l.b;
  }
-};
-\end{lstlisting}
+};\end{lstlisting}
 \subsection{FFT Online}
 \begin{lstlisting}
 void fftOnline(vector <LL> &a, vector <LL> b) {
@@ -322,11 +284,9 @@ void fftOnline(vector <LL> &a, vector <LL> b) {
   if(l >= r) return;
   int mid = l + r >> 1;
   call(l, mid, call);
-
   vector <LL> _a(a.begin() + l, a.begin() + mid + 1);
   vector <LL> _b(b.begin(), b.begin() + (r - l + 1));
   auto c = fft :: anyMod(_a, _b);
-
   for(int i = mid + 1; i <= r; i++) {
    a[i] += c[i - l];
    a[i] -= (a[i] >= mod) * mod;
@@ -334,9 +294,7 @@ void fftOnline(vector <LL> &a, vector <LL> b) {
   call(mid + 1, r, call);
  };
  call(0, n - 1, call);
-}
-
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Knuth optimization}
 \begin{lstlisting}
 const int N = 1005;
@@ -362,8 +320,7 @@ LL knuth_optimization(int n) {
   }
  }
  return dp[0][n - 1];
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Li Chao Tree}
 \begin{lstlisting}
 struct line {
@@ -407,28 +364,63 @@ struct LiChao {
   else
    return max(calc(now->L, x), query(now->rt, mid + 1, R, x));
  }
-};
-\end{lstlisting}
+};\end{lstlisting}
 \section{Data Structure}
+\subsection{Point Segment Tree}
+\begin{lstlisting}
+template<class T> struct ST {
+ int n; vector<T> t;
+ const T neg = numeric_limits<T>::lowest(); // neg is the initializer, -inf for max st
+ ST(vector<T>& a) : n(a.size() - 1), t(4 * n + 4) { if (n > 0) build(1, 1, n, a); }
+ void build(int u, int b, int e, vector<T>& a) {
+  if (b == e) { t[u] = a[b]; return; }
+  int m = (b + e) >> 1, l = u << 1, r = l | 1;
+  build(l, b, m, a); build(r, m + 1, e, a);
+  t[u] = max(t[l], t[r]);
+ }
+ void upd(int u, int b, int e, int i, T x) {
+  if (b > i || e < i) return;
+  if (b == e && i == b) { t[u] = x; return; }
+  int m = (b + e) >> 1, l = u << 1, r = l | 1;
+  upd(l, b, m, i, x); upd(r, m + 1, e, i, x);
+  t[u] = max(t[l], t[r]);
+ }
+ T query(int u, int b, int e, int i, int j) {
+  if (b > j || e < i) return neg;
+  if (b >= i && e <= j) return t[u];
+  int m = (b + e) >> 1, l = u << 1, r = l | 1;
+  T L = query(l, b, m, i, j), R = query(r, m + 1, e, i, j);
+  return max(L, R);
+ }
+ void upd(int i, T x) { upd(1, 1, n, i, x); }
+ T query(int i, int j) { return query(1, 1, n, i, j); }
+};
+// usage: vector<long long> a(n + 1); fill a[1..n]; ST<long long> seg(a);
+// C++17 also allows: ST seg(a);
+// usage: vector<int> a(n + 1); fill a[1..n]; ST seg(a); seg.upd(i, x); seg.query(l, r);
+int32_t main() {
+  vector<int> a = {1, 2, 3, 2 ,1};
+  ST<int> seg(a);
+  cout << seg.query(1, 4) << '\n';
+  seg.upd(4, 10);
+  cout << seg.query(1, 4) << '\n';
+}\end{lstlisting}
 \subsection{Segment Tree}
 \begin{lstlisting}
 template <typename VT>
 struct segtree {
  using DT = typename VT::DT;
  using LT = typename VT::LT;
-
  int L, R;
  vector <VT> tr;
  segtree(int n): L(0), R(n - 1), tr(n << 2) {}
  segtree(int l, int r): L(l), R(r), tr((r - l + 1) << 2) {}
-
  void propagate(int l, int r, int u) {
   if(l == r) return;
   VT :: apply(tr[u << 1], tr[u].lz, l, (l + r) >> 1);
   VT :: apply(tr[u << 1 | 1], tr[u].lz, (l + r + 2) >> 1, r);
   tr[u].lz = VT :: None;
  }
-
  void build(int l, int r, vector <DT> &v, int u = 1 ) {
   if(l == r) {
    tr[u].val = v[l];
@@ -439,7 +431,6 @@ struct segtree {
   build(m + 1, r, v, ryt);
   tr[u].val = VT :: merge(tr[lft].val, tr[ryt].val, l, r);
  }
-
  void update(int ql,int qr, LT up, int l, int r, int u = 1) {
   if(ql > qr) return;
   if(ql == l and qr == r) {
@@ -452,7 +443,6 @@ struct segtree {
   update(max(ql, m + 1), qr, up, m + 1, r, ryt);
   tr[u].val = VT :: merge(tr[lft].val, tr[ryt].val, l, r);
  }
-
  DT query(int ql, int qr, int l, int r, int u = 1) {
   if(ql > qr) return VT::I;
   if(l == ql and r == qr)
@@ -463,41 +453,32 @@ struct segtree {
   DT ansr = query(max(ql, m + 1), qr, m + 1, r, ryt);
   return tr[u].merge(ansl, ansr, l, r);
  }
-
  void build(vector <DT> &v) { build(L, R, v); }
  void update(int ql, int qr, LT U) { update(ql, qr, U, L, R); }
  DT query(int ql, int qr) { return query(ql, qr, L, R); }
 };
-
-
 struct add_sum {
  using DT = LL;
  using LT = LL;
  DT val;
  LT lz;
-
  static constexpr DT I = 0; 
  static constexpr LT None = 0;
- 
  add_sum(DT _val = I, LT _lz = None): val(_val), lz(_lz) {}
-
  static void apply(add_sum &u, const LT &up, int l, int r) {
   u.val += (r - l + 1) * up;
   u.lz += up;
  }
-
  static DT merge(const DT &a, const DT &b, int l, int r) {
   return a + b;
  }
-};
-\end{lstlisting}
-\subsection{Spare Table}
+};\end{lstlisting}
+\subsection{Sparse Table}
 \begin{lstlisting}
 template <typename T> struct sparse_table {
  vector <vector<T>> tbl;
  function < T(T, T) > f;
  T id;
-
  sparse_table(const vector <T> &v, function <T(T, T)> _f, T _id) : f(_f), id(_id) {
   int n = (int) v.size(), b = __lg(n);
   tbl.assign(b + 1, v);
@@ -530,7 +511,6 @@ int build(int st, int en) {
  val = tr[l].val + tr[r].val;
  return u;
 }
-
 int update(int pre, int st, int en, int idx, int v) {
  int u = ++ptr;
  tr[u] = tr[pre];
@@ -574,16 +554,13 @@ int main() {
   cout << V[query(root[l - 1], root[r], 1, n, k)] << '\n';
  }
  return 0;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{SegTree Beats}
 \begin{lstlisting}
 const int N = 2e5 + 5;
 LL mx[4 * N], mn[4 * N], smx[4 * N], smn[4 * N], sum[4 * N], add[4 * N];
 int mxcnt[4 * N], mncnt[4 * N];
-
 int L, R;
-
 void applyMax(int u, LL x) {
  sum[u] += mncnt[u] * (x - mn[u]);
  if (mx[u] == mn[u]) mx[u] = x;
@@ -612,19 +589,16 @@ void push(int u, int tl, int tr) {
  }
  if (mx[u] < mx[lft]) applyMin(lft, mx[u]);
  if (mx[u] < mx[ryt]) applyMin(ryt, mx[u]);
-
  if (mn[u] > mn[lft]) applyMax(lft, mn[u]);
  if (mn[u] > mn[ryt]) applyMax(ryt, mn[u]);
 }
 void merge(int u) {
  int lft = u << 1, ryt = lft | 1;
  sum[u] = sum[lft] + sum[ryt];
-
  mx[u] = max(mx[lft], mx[ryt]);
  smx[u] = max(smx[lft], smx[ryt]);
  if (mx[lft] != mx[ryt]) smx[u] = max(smx[u], min(mx[lft], mx[ryt]));
  mxcnt[u] = (mx[u] == mx[lft]) * mxcnt[lft] + (mx[u] == mx[ryt]) * mxcnt[ryt];
-
  mn[u] = min(mn[lft], mn[ryt]);
  smn[u] = min(smn[lft], smn[ryt]);
  if (mn[lft] != mn[ryt]) smn[u] = min(smn[u], max(mn[lft], mn[ryt]));
@@ -689,8 +663,7 @@ void build(LL a[], int tl = L, int tr = R, int u = 1) {
 void init(LL a[], int _L, int _R) {
  L = _L, R = _R;
  build(a);
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{HashTable}
 \begin{lstlisting}
 #include <ext/pb_ds/assoc_container.hpp>
@@ -702,7 +675,6 @@ unsigned hash_f(unsigned x) {
  x = ((x >> 16) ^ x) * 0x45d9f3b;
  return x = (x >> 16) ^ x;
 }
-
 unsigned hash_combine(unsigned a, unsigned b) { return a * 31 + b; }
 struct chash {
  int operator()(int x) const { return hash_f(x); }
@@ -802,8 +774,7 @@ int get(int x, int y) {
 }
 int get(int x1, int y1, int x2, int y2) {
  return get(x2, y2) - get(x1 - 1, y2) - get(x2, y1 - 1) + get(x1 - 1, y1 - 1);
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Divide And Conquer Query Offline}
 \begin{lstlisting}
 namespace up {
@@ -852,8 +823,7 @@ void dfs(int l = 0, int r = que ::tm, int node = 1) {
 }  // namespace dncq
 void push_updates() {
  for (int i = 0; i < up ::tm; i++) dncq ::update(i);
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{MO with Update}
 \begin{lstlisting}
 const int N = 1e5 + 5, sz = 2700, bs = 25;
@@ -872,7 +842,6 @@ struct update {
 } Up[N];
 int qi = 0, ui = 0;
 int l = 1, r = 0, t = 0;
-
 void add(int idx) {
   --cnt[freq[arr[idx]]];
   freq[arr[idx]]++;
@@ -912,21 +881,17 @@ int main() {
     while (Q[x].r < r) remove(r--);
     ans[x] = mex();
   }
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{SparseTable (Rectangle Query)}
 \begin{lstlisting}
 #include <bits/stdc++.h>
 using namespace std;
-
 const int MAXN = 505;
 const int LOGN = 9;
-
 // O(n^2 (logn)^2
 // Supports Rectangular Query
 int A[MAXN][MAXN];
 int M[MAXN][MAXN][LOGN][LOGN];
-
 void Build2DSparse(int N) {
  for (int i = 1; i <= N; i++) {
   for (int j = 1; j <= N; j++) {
@@ -939,7 +904,6 @@ void Build2DSparse(int N) {
    }
   }
  }
-
  for (int p = 1; (1 << p) <= N; p++) {
   int add = 1 << (p - 1);
   for (int i = 1; i + add <= N; i++) {
@@ -951,19 +915,122 @@ void Build2DSparse(int N) {
   }
  }
 }
-
 // returns max of all A[i][j], where x1<=i<=x2 and y1<=j<=y2
 int Query(int x1, int y1, int x2, int y2) {
  int kX = log2(x2 - x1 + 1);
  int kY = log2(y2 - y1 + 1);
  int addX = 1 << kX;
  int addY = 1 << kY;
-
  int ret1 = max(M[x1][y1][kX][kY], M[x1][y2 - addY + 1][kX][kY]);
  int ret2 = max(M[x2 - addX + 1][y1][kX][kY], M[x2 - addX + 1][y2 - addY + 1][kX][kY]);
  return max(ret1, ret2);
+}\end{lstlisting}
+\subsection{Treap}
+\begin{lstlisting}
+template<typename T>
+struct Node{
+ T val, res;
+ ll pri, sze;
+ bool rev;
+ Node *l, *r;
+ Node(const T& v): val(v), res(v), pri(rndm(rng)), sze(1),
+          rev(false),l(nullptr), r(nullptr) {}
+};
+template<typename T>
+int size(Node<T>* t){ return t? t->sze: 0; }
+template<typename T>
+T rslt(Node<T>* t){ return t? t->res: 0; } //result identity
+template<typename T>
+void pull(Node<T>* t){
+ if(!t) return;
+ t->res = t->val + rslt(t->l)+rslt(t->r);
+ t->sze = 1 + size(t->l)+size(t->r);
 }
-\end{lstlisting}
+template<typename T>
+void push(Node<T>* t){
+ if(!t or !t->rev) return;
+ t->rev = false;
+ swap(t->l, t->r);
+ if(t->l) t->l->rev ^= true;
+ if(t->r) t->r->rev ^= true;
+}
+template<typename T>
+Node<T>* merge(Node<T>* L, Node<T>* R){
+ if(!L) return R;
+ if(!R) return L;
+ push(L); push(R);
+ if(L->pri > R->pri){
+  L->r = merge(L->r, R);
+  pull(L); return L;
+ }else{
+  R->l = merge(L, R->l);
+  pull(R); return R;
+ }
+}
+template<typename T>
+pair<Node<T>*, Node<T>*> split(Node<T>* t, int k){
+ if(!t) return {nullptr, nullptr};
+ push(t);
+ if(size(t->l) >= k){
+  auto pr = split(t->l, k);
+  t->l = pr.second;
+  pull(t); return {pr.first, t};
+ }else{
+  auto pr = split(t->r, k-size(t->l)-1);
+  t->r = pr.first;
+  pull(t); return {t, pr.second};
+ }
+}
+template<typename T>
+Node<T>* reverse(Node<T>* t){
+ t->rev ^= true;
+ return t;
+}
+template<typename T>
+Node<T>* build(vector<T> &v){
+ Node<T>* tree = nullptr;
+ fir(sz(v)){
+  Node<T>* cur = new Node(v[i]);
+  tree = merge(tree, cur);
+ }
+ return tree;
+}
+template<typename T>
+void destroy(Node<T>* t){
+ if(!t) return;
+ destroy(t->l); destroy(t->r);
+ delete t;
+}
+template<typename T>
+void print(Node<T>* t) {
+ if(!t) return;
+ push(t);
+ print(t->l);
+ cout<<t->val;
+ print(t->r);
+}
+void solve(){
+ ll n, k; cin>>n>>k;
+ vi v(n); fir(n) cin>>v[i];
+ auto tree = build(v);
+ fir(k){
+  ll t, l, r; cin>>t>>l>>r; l--; r--;
+  if(t==1){
+   auto [A, B] = split(tree, l);
+   auto [Bp, C] = split(B, r-l+1);
+   B = reverse(Bp);
+   tree = merge(A, merge(B, C));
+  }
+  if(t==2){
+   auto [A, B] = split(tree, l);
+   auto [Bp, C] = split(B, r-l+1);
+
+   cout<<rslt(Bp)<<en;
+   tree = merge(A, merge(Bp, C));
+  }
+ }
+ destroy(tree);
+}\end{lstlisting}
 \section{Geometry}
 \subsection{Point}
 \begin{lstlisting}
@@ -971,7 +1038,6 @@ typedef double Tf;
 typedef Tf Ti;      /// use long long for exactness
 const Tf PI = acos(-1), EPS = 1e-9;
 int dcmp(Tf x) { return abs(x) < EPS ? 0 : (x<0 ? -1 : 1);}
-
 struct Pt {
  Ti x, y;
  Pt(Ti x = 0, Ti y = 0) : x(x), y(y) {}
@@ -980,7 +1046,6 @@ struct Pt {
  Pt operator * (const long long u) const { return Pt(x * u, y * u); }
  Pt operator * (const Tf u) const { return Pt(x * u, y * u); }
  Pt operator / (const Tf u) const { return Pt(x / u, y / u); }
-
  bool operator == (const Pt& u) const { return dcmp(x - u.x) == 0 && dcmp(y - u.y) == 0; }
  bool operator != (const Pt& u) const { return !(*this == u); }
  bool operator < (const Pt& u) const { return dcmp(x - u.x) < 0 || (dcmp(x - u.x) == 0 && dcmp(y - u.y) < 0); }
@@ -988,7 +1053,6 @@ struct Pt {
  friend ostream &operator << (ostream &os, const Pt &p) { return os << p.x << " " << p.y; }
 };
 using vec_p = vector<Pt>;
-
 Ti dot(Pt a, Pt b) { return a.x * b.x + a.y * b.y; }
 Ti crs(Pt a, Pt b) { return a.x * b.y - a.y * b.x; }
 Tf len(Pt a) { return sqrt(dot(a, a)); }
@@ -1048,8 +1112,7 @@ struct Crc {
   Tf area(Tf rad = PI + PI) { return rad * r * r / 2; }
   // area of the circular sector cut by a chord with central angle alpha
   Tf sector(Tf alpha) { return r * r * 0.5 * (alpha - sin(alpha)); }
-};
-\end{lstlisting}
+};\end{lstlisting}
 \subsection{Linear}
 \begin{lstlisting}
 // returns true if pt p is on segs s
@@ -1145,7 +1208,6 @@ int convexHull(Poly p, Poly &ch) {
 //  1 if o is strictly outside p
 // computes via winding numbers
 int ptInPoly(Pt o, Poly p) {
- using Linear::onSeg;
  int wn = 0, n = p.size();
  for(int i = 0; i < n; i++) {
   int j = (i + 1) % n;
@@ -1161,7 +1223,6 @@ int ptInPoly(Pt o, Poly p) {
 // returns the longest line segs of l that is inside or on the
 // simply polygon p. O(n lg n). TESTED: TIMUS 1955
 Tf longestSegInPoly(Line l, const Poly &p) {
- using Linear::lineLineIntscn;
  int n = p.size();
  vector<pair<Tf, int>> ev;
  for(int i=0; i<n; ++i) {
@@ -1204,28 +1265,30 @@ Tf longestSegInPoly(Line l, const Poly &p) {
  }
  ret /= len(l.b - l.a);
  return ret;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Convex}
 \begin{lstlisting}
 /// minkowski sum of two polygons in O(n)
 Poly minkowskiSum(Poly A, Poly B) {
- int n = A.size(), m = B.size();
- rotate(A.begin(), min_element(A.begin(), A.end()), A.end());
- rotate(B.begin(), min_element(B.begin(), B.end()), B.end());
- A.push_back(A[0]);
- B.push_back(B[0]);
- for (int i = 0; i < n; i++) A[i] = A[i + 1] - A[i];
- for (int i = 0; i < m; i++) B[i] = B[i + 1] - B[i];
- Poly C(n + m + 1);
- C[0] = A.back() + B.back();
- merge(A.begin(), A.end() - 1, B.begin(), B.end() - 1, C.begin() + 1, polarComp(Pt(0, 0), Pt(0, -1)));
- for (int i = 1; i < C.size(); i++) C[i] = C[i] + C[i - 1];
- C.pop_back();
+ auto lowLeft = [](Pt a, Pt b) {
+  return make_pair(a.y, a.x) < make_pair(b.y, b.x);
+ };
+ rotate(A.begin(), min_element(A.begin(), A.end(), lowLeft), A.end());
+ rotate(B.begin(), min_element(B.begin(), B.end(), lowLeft), B.end());
+ int n = A.size(), m = B.size(), i = 0, j = 0;
+ A.push_back(A[0]), A.push_back(A[1]);
+ B.push_back(B[0]), B.push_back(B[1]);
+ Poly C;
+ while(i < n || j < m) {
+  C.push_back(A[i] + B[j]);
+  Ti c = crs(A[i + 1] - A[i], B[j + 1] - B[j]);
+  int s = dcmp(c);
+  if(s >= 0 && i < n) ++i;
+  if(s <= 0 && j < m) ++j;
+ }
  return C;
 }
 void rotatingCalipersGetRectangle(Pt* p, int n, Tf& area, Tf& perimeter) {
- using Linear::disPtLine;
  p[n] = p[0];
  int l = 1, r = 1, j = 1;
  area = perimeter = 1e100;
@@ -1241,17 +1304,17 @@ void rotatingCalipersGetRectangle(Pt* p, int n, Tf& area, Tf& perimeter) {
  }
 }
 // returns the left side of polygon u after cutting it by ray a->b
-Poly cutPoly(Poly u, Pt a, Pt b) {
- using Linear::lineLineIntscn, Linear::onSeg;
+Poly cutPoly(const Poly &u, Pt a, Pt b) {
  Poly ret;
  int n = u.size();
  for(int i = 0; i < n; i++) {
   Pt c = u[i], d = u[(i + 1) % n];
-  if(dcmp(crs(b-a, c-a)) >= 0) ret.push_back(c);
-  if(dcmp(crs(b-a, d-c)) != 0) {
+  int sc = dcmp(crs(b - a, c - a)), sd = dcmp(crs(b - a, d - a));
+  if(sc >= 0) ret.push_back(c);
+  if(sc * sd < 0) {            // strict crossing only
    Pt t;
    lineLineIntscn(a, b - a, c, d - c, t);
-   if(onSeg(t, Seg(c, d))) ret.push_back(t);
+   ret.push_back(t);
   }
  }
  return ret;
@@ -1318,16 +1381,13 @@ int extremePt(const Poly &poly, Pt u = Pt(0, 1)) {
 vector<int> lineConvexPolyIntscn(const Poly &p, Line l) {
  assert((int) p.size() >= 3);
  assert(l.a != l.b);
-
  int n = p.size();
  vector<int> ret;
-
  Pt v = l.b - l.a;
  int lf = extremePt(p, rotate90(v));
  int rt = extremePt(p, rotate90(v) * Ti(-1));
  int olf = ornt(l.a, l.b, p[lf]);
  int ort = ornt(l.a, l.b, p[rt]);
-
  if(!olf || !ort) {
   int idx = (!olf ? lf : rt);
   if(ornt(l.a, l.b, p[(idx - 1 + n) % n]) == 0)
@@ -1383,7 +1443,6 @@ Pt ptPolyTng(const Poly &pt, Pt Q, int dir, int lo, int hi) {
    else  lo = mid + 1;
   }
  }
-
  Pt ret = pt[lo];
  for(int i = lo + 1; i <= hi; i++) ret = better(ret, pt[i], Q, dir);
  return ret;
@@ -1394,49 +1453,53 @@ pair<Pt, Pt> ptPolyTngs(const Poly &pt, Pt Q) {
  Pt acw_tan = ptPolyTng(pt, Q, ACW, 0, n - 1);
  Pt cw_tan = ptPolyTng(pt, Q, CW, 0, n - 1);
  return make_pair(acw_tan, cw_tan);
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Circular}
 \begin{lstlisting}
 // Extremely inaccurate for finding near touches
 // compute intersection of line l with crc c
 // The intersections are given in order of the ray (l.a, l.b)
 vec_p crcLineIntscn(Crc c, Line l) {
- static_assert(is_same<Tf, Ti>::value);
- vec_p ret;
- Pt b = l.b - l.a, a = l.a - c.o;
- Tf A = dot(b, b), B = dot(a, b);
- Tf C = dot(a, a) - c.r * c.r, D = B*B - A*C;
- if (D < -EPS) return ret;
- ret.push_back(l.a + b * (-B - sqrt(D + EPS)) / A);
- if (D > EPS)
-  ret.push_back(l.a + b * (-B + sqrt(D)) / A);
- return ret;
+  static_assert(is_same<Tf, Ti>::value);
+  vec_p ret;
+  Pt b = l.b - l.a, a = l.a - c.o;
+  Tf A = dot(b, b), B = dot(a, b);
+  Tf C = dot(a, a) - c.r * c.r, D = B*B - A*C;
+  // D = A * (r^2 - h^2), so compare against EPS * A (scale-free)
+  if (D < -EPS * A) return ret;
+  Tf sq = sqrt(max(D, (Tf)0));
+  ret.push_back(l.a + b * ((-B - sq) / A));
+  if (D > EPS * A)
+    ret.push_back(l.a + b * ((-B + sq) / A));
+  return ret;
 }
 // signed area of intersection of crc(c.o, c.r) &&
 // tri(c.o, s.a, s.b) [crs(a-o, b-o)/2]
 Tf crcTriIntscnArea(Crc c, Seg s) {
- using Linear::disPtSeg;
- Tf OA = len(c.o - s.a);
- Tf OB = len(c.o - s.b);
- // sector
- if(dcmp(disPtSeg(c.o, s) - c.r) >= 0)
-  return angleBetween(s.a-c.o, s.b-c.o) * (c.r * c.r) / 2.0;
- // tri
- if(dcmp(OA - c.r) <= 0 && dcmp(OB - c.r) <= 0)
-  return crs(c.o - s.b, s.a - s.b) / 2.0;
- // three part: (A, a) (a, b) (b, B)
- vec_p Sect = crcLineIntscn(c, s);
- return crcTriIntscnArea(c, Seg(s.a, Sect[0])) + crcTriIntscnArea(c, Seg(Sect[0], Sect[1])) + crcTriIntscnArea(c, Seg(Sect[1], s.b));
+  Tf OA = len(c.o - s.a);
+  Tf OB = len(c.o - s.b);
+  // sector
+  if(dcmp(disPtSeg(c.o, s) - c.r) >= 0)
+    return angleBetween(s.a-c.o, s.b-c.o) * (c.r * c.r) / 2.0;
+  // tri
+  if(dcmp(OA - c.r) <= 0 && dcmp(OB - c.r) <= 0)
+    return crs(c.o - s.b, s.a - s.b) / 2.0;
+  // three part: (A, a) (a, b) (b, B)
+  vec_p Sect = crcLineIntscn(c, s);
+  if(Sect.size() < 2)  // grazing / degenerate: treat as pure sector
+    return angleBetween(s.a-c.o, s.b-c.o) * (c.r * c.r) / 2.0;
+  return crcTriIntscnArea(c, Seg(s.a, Sect[0])) +
+         crcTriIntscnArea(c, Seg(Sect[0], Sect[1])) +
+         crcTriIntscnArea(c, Seg(Sect[1], s.b));
 }
 // area of intersecion of crc(c.o, c.r) && simple polyson(p[])
 // Tested : https://codeforces.com/gym/100204/problem/F - Little Mammoth
 Tf crcPolyIntscnArea(Crc c, Poly p) {
- Tf res = 0;
- int n = p.size();
- for(int i = 0; i < n; ++i)
-  res += crcTriIntscnArea(c, Seg(p[i], p[(i + 1) % n]));
- return abs(res);
+  Tf res = 0;
+  int n = p.size();
+  for(int i = 0; i < n; ++i)
+    res += crcTriIntscnArea(c, Seg(p[i], p[(i + 1) % n]));
+  return abs(res);
 }
 // locates crc c2 relative to c1
 // interior       (d < R - r)     ----> -2
@@ -1446,112 +1509,107 @@ Tf crcPolyIntscnArea(Crc c, Poly p) {
 // exterior tangents (d = R + r)     ---->  1
 // exterior       (d > R + r)     ---->  2
 int crcCrcPosition(Crc c1, Crc c2) {
- Tf d = len(c1.o - c2.o);
- int in = dcmp(d - abs(c1.r - c2.r)), ex = dcmp(d - (c1.r + c2.r));
- return in < 0 ? -2 : in == 0 ? -1 : ex == 0 ? 1 : ex > 0 ? 2 : 0;
+  Tf d = len(c1.o - c2.o);
+  int in = dcmp(d - abs(c1.r - c2.r)), ex = dcmp(d - (c1.r + c2.r));
+  return in < 0 ? -2 : in == 0 ? -1 : ex == 0 ? 1 : ex > 0 ? 2 : 0;
 }
 // compute the intersection pts between two crcs c1 && c2
 vec_p crcCrcIntscn(Crc c1, Crc c2) {
- vec_p ret;
- Tf d = len(c1.o - c2.o);
- if(dcmp(d) == 0) return ret;
- if(dcmp(c1.r + c2.r - d) < 0) return ret;
- if(dcmp(abs(c1.r - c2.r) - d) > 0) return ret;
- Pt v = c2.o - c1.o;
- Tf co = (c1.r * c1.r + sqlen(v) - c2.r * c2.r) / (2 * c1.r * len(v));
- Tf si = sqrt(abs(1.0 - co * co));
- Pt p1 = scale(rotatePrecise(v, co, -si), c1.r) + c1.o;
- Pt p2 = scale(rotatePrecise(v, co, si), c1.r) + c1.o;
- ret.push_back(p1);
- if(p1 != p2) ret.push_back(p2);
- return ret;
+  vec_p ret;
+  Tf d = len(c1.o - c2.o);
+  if(dcmp(d) == 0) return ret;   // concentric (identical circles: infinite, not handled)
+  if(dcmp(c1.r + c2.r - d) < 0) return ret;
+  if(dcmp(abs(c1.r - c2.r) - d) > 0) return ret;
+  Pt u = (c2.o - c1.o) / d;
+  Tf x = (c1.r * c1.r + d * d - c2.r * c2.r) / (2 * d);  // distance along c1.o -> c2.o
+  Pt m = c1.o + u * x;
+  bool tangent = dcmp(c1.r + c2.r - d) == 0 || dcmp(abs(c1.r - c2.r) - d) == 0;
+  Tf h2 = c1.r * c1.r - x * x;
+  if(tangent || h2 <= 0) { ret.push_back(m); return ret; }
+  Tf h = sqrt(h2);
+  ret.push_back(m - rotate90(u) * h);   // same order as before
+  ret.push_back(m + rotate90(u) * h);
+  return ret;
 }
 // intersection area between two crcs c1, c2
 Tf crcCrcIntscnArea(Crc c1, Crc c2) {
- Pt AB = c2.o - c1.o;
- Tf d = len(AB);
- if(d >= c1.r + c2.r) return 0;
- if(d + c1.r <= c2.r) return PI * c1.r * c1.r;
- if(d + c2.r <= c1.r) return PI * c2.r * c2.r;
- Tf alpha1 = acos((c1.r * c1.r + d * d - c2.r * c2.r) / (2.0 * c1.r * d));
- Tf alpha2 = acos((c2.r * c2.r + d * d - c1.r * c1.r) / (2.0 * c2.r * d));
- return c1.sector(2 * alpha1) + c2.sector(2 * alpha2);
+  Pt AB = c2.o - c1.o;
+  Tf d = len(AB);
+  if(dcmp(d - c1.r - c2.r) >= 0) return 0;
+  if(dcmp(d + c1.r - c2.r) <= 0) return PI * c1.r * c1.r;
+  if(dcmp(d + c2.r - c1.r) <= 0) return PI * c2.r * c2.r;
+  auto cl = [](Tf x) { return max((Tf)-1, min((Tf)1, x)); };
+  Tf alpha1 = acos(cl((c1.r * c1.r + d * d - c2.r * c2.r) / (2.0 * c1.r * d)));
+  Tf alpha2 = acos(cl((c2.r * c2.r + d * d - c1.r * c1.r) / (2.0 * c2.r * d)));
+  return c1.sector(2 * alpha1) + c2.sector(2 * alpha2);
 }
 // returns tangents from a pt p to crc c
 vec_p ptCrcTngs(Pt p, Crc c) {
- vec_p ret;
- Pt u = c.o - p;
- Tf d = len(u);
- if(d < c.r) ;
- else if(dcmp(d - c.r) == 0) {
-  ret = { rotate(u, PI / 2) };
- }
- else {
-  Tf ang = asin(c.r / d);
-  ret = { rotate(u, -ang), rotate(u, ang) };
- }
- return ret;
+  vec_p ret;
+  Pt u = c.o - p;
+  Tf d = len(u);
+  int s = dcmp(d - c.r);
+  if(s < 0) return ret;                        // strictly inside
+  if(s == 0) ret.push_back(rotate(u, PI / 2)); // on the circle
+  else {
+    Tf ang = asin(c.r / d);
+    ret = { rotate(u, -ang), rotate(u, ang) };
+  }
+  return ret;
 }
-// returns the pts on tangents that touches the crc
 vec_p ptCrcTngPts(Pt p, Crc c) {
- Pt u = p - c.o;
- Tf d = len(u);
- if(d < c.r) return {};
- else if(dcmp(d - c.r) == 0)   return {c.o + u};
- else {
+  Pt u = p - c.o;
+  Tf d = len(u);
+  int s = dcmp(d - c.r);
+  if(s < 0) return {};
+  if(s == 0) return {c.o + u};
   Tf ang = acos(c.r / d);
-  u = u / len(u) * c.r;
+  u = u / d * c.r;
   return { c.o + rotate(u, -ang), c.o + rotate(u, ang) };
- }
 }
 // for two crcs c1 && c2, returns two list of pts a && b
 // such that a[i] is on c1 && b[i] is c2 && for every i
 // Line(a[i], b[i]) is a tangent to both crcs
 // CAUTION: a[i] = b[i] in case they touch | -1 for c1 = c2
 int crcCrcTngPts(Crc c1, Crc c2, vec_p &a, vec_p &b) {
- a.clear(), b.clear();
- int cnt = 0;
- if(dcmp(c1.r - c2.r) < 0) {
-  swap(c1, c2); swap(a, b);
- }
- Tf d2 = sqlen(c1.o - c2.o);
- Tf rdif = c1.r - c2.r, rsum = c1.r + c2.r;
- if(dcmp(d2 - rdif * rdif) < 0) return 0;
- if(dcmp(d2) == 0 && dcmp(c1.r - c2.r) == 0) return -1;
- Tf base = angle(c2.o - c1.o);
- if(dcmp(d2 - rdif * rdif) == 0) {
-  a.push_back(c1.pt(base));
-  b.push_back(c2.pt(base));
-  cnt++;
+  a.clear(), b.clear();
+  bool sw = false;
+  if(dcmp(c1.r - c2.r) < 0) { swap(c1, c2); sw = true; }
+  Tf d2 = sqlen(c1.o - c2.o);
+  Tf rdif = c1.r - c2.r, rsum = c1.r + c2.r;
+  if(dcmp(d2 - rdif * rdif) < 0) return 0;
+  if(dcmp(d2) == 0 && dcmp(c1.r - c2.r) == 0) return -1;
+  int cnt = 0;
+  Tf base = angle(c2.o - c1.o);
+  if(dcmp(d2 - rdif * rdif) == 0) {
+    a.push_back(c1.pt(base));
+    b.push_back(c2.pt(base));
+    cnt++;
+  } else {
+    Tf angO = acos((c1.r - c2.r) / sqrt(d2));
+    a.push_back(c1.pt(base + angO));
+    b.push_back(c2.pt(base + angO));
+    a.push_back(c1.pt(base - angO));
+    b.push_back(c2.pt(base - angO));
+    cnt += 2;
+    if(dcmp(d2 - rsum * rsum) == 0) {
+      a.push_back(c1.pt(base));
+      b.push_back(c2.pt(PI + base));
+      cnt++;
+    } else if(dcmp(d2 - rsum * rsum) > 0) {
+      Tf angI = acos((c1.r + c2.r) / sqrt(d2));
+      a.push_back(c1.pt(base + angI));
+      b.push_back(c2.pt(PI + base + angI));
+      a.push_back(c1.pt(base - angI));
+      b.push_back(c2.pt(PI + base - angI));
+      cnt += 2;
+    }
+  }
+  if(sw) swap(a, b);   // a[i] always on the ORIGINAL c1
   return cnt;
- }
- Tf ang = acos((c1.r - c2.r) / sqrt(d2));
- a.push_back(c1.pt(base + ang));
- b.push_back(c2.pt(base + ang));
- cnt++;
- a.push_back(c1.pt(base - ang));
- b.push_back(c2.pt(base - ang));
- cnt++;
- if(dcmp(d2 - rsum * rsum) == 0) {
-  a.push_back(c1.pt(base));
-  b.push_back(c2.pt(PI + base));
-  cnt++;
- }
- else if(dcmp(d2 - rsum * rsum) > 0) {
-  Tf ang = acos((c1.r + c2.r) / sqrt(d2));
-  a.push_back(c1.pt(base + ang));
-  b.push_back(c2.pt(PI + base + ang));
-  cnt++;
-  a.push_back(c1.pt(base - ang));
-  b.push_back(c2.pt(PI + base - ang));
-  cnt++;
- }
- return cnt;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Half Plane}
 \begin{lstlisting}
-using Linear::lineLineIntscn;
 struct DirLine {
  Pt p, v;
  Tf ang;
@@ -1565,12 +1623,16 @@ bool onLeft(DirLine l, Pt p) { return dcmp(crs(l.v, p-l.p)) >= 0; }
 // Given a set of directed lines returns a polygon such that
 // the polygon is the intersection by halfplanes created by the
 // left side of the directed lines. MAY CONTAIN DUPLICATE ptS
-int halfPlaneIntscn(vector<DirLine> &li, Poly &poly) {
+// li is taken BY VALUE (caller's vector is not reordered).
+// Add a big bounding box yourself if the region may be unbounded.
+int halfPlaneIntscn(vector<DirLine> li, Poly &poly) {
+ poly.clear();
  int n = li.size();
+ if(n < 3) return 0;
  sort(li.begin(), li.end());
  int first, last;
- Pt* p = new Pt[n];
- DirLine* q = new DirLine[n];
+ vector<Pt> p(n);
+ vector<DirLine> q(n);
  q[first = last = 0] = li[0];
  for(int i = 1; i < n; i++) {
   while(first < last && !onLeft(li[i], p[last - 1])) last--;
@@ -1584,21 +1646,11 @@ int halfPlaneIntscn(vector<DirLine> &li, Poly &poly) {
    lineLineIntscn(q[last - 1].p, q[last - 1].v, q[last].p, q[last].v, p[last - 1]);
  }
  while(first < last && !onLeft(q[first], p[last - 1])) last--;
- if(last - first <= 1) {
-  delete[] p;
-  delete[] q;
-  poly.clear();
-  return 0;
- }
+ if(last - first <= 1) return 0;
  lineLineIntscn(q[last].p, q[last].v, q[first].p, q[first].v, p[last]);
- int m = 0;
- poly.resize(last - first + 1);
- for(int i = first; i <= last; i++) poly[m++] = p[i];
- delete[] p;
- delete[] q;
- return m;
-}
-\end{lstlisting}
+ for(int i = first; i <= last; i++) poly.push_back(p[i]);
+ return poly.size();
+}\end{lstlisting}
 \section{Graph}
 \subsection{Graph Template}
 \begin{lstlisting}
@@ -1629,7 +1681,6 @@ struct graph {
 \begin{lstlisting}
 using Tree = vector<vector<int>>;
 int anc[B][N], sz[N], lvl[N], st[N], en[N], nxt[N], t = 0;
-
 void initLifting(int n) {
  for (int b = 1; b < B; b++) {
   for (int i = 0; i < n; i++) {
@@ -1637,14 +1688,12 @@ void initLifting(int n) {
   }
  }
 }
-
 int kthAncestor(int u, int k) {
  for (int b = 0; b < B; b++) {
   if (k >> b & 1) u = anc[b][u];
  }
  return u;
 }
-
 int lca(int u, int v) {
  if (lvl[u] > lvl[v]) swap(u, v);
  v = kthAncestor(v, lvl[v] - lvl[u]);
@@ -1656,13 +1705,11 @@ int lca(int u, int v) {
  }
  return anc[0][u];
 }
-
 int dis(int u, int v) {
  int g = lca(u, v);
  return lvl[u] + lvl[v] - 2 * lvl[g];
 }
 bool isAncestor(int u, int v) { return st[v] <= st[u] and en[u] <= en[v]; }
-
 void tour(int u, int p, Tree &T) {
  st[u] = t++;
  int idx = 0;
@@ -1674,40 +1721,33 @@ void tour(int u, int p, Tree &T) {
  }
  en[u] = t;  // [st, en] contains subtree range
 }
-
 void hld(int u, int p, Tree &T) {
  sz[u] = 1;
-
  int eld = 0, mx = 0, idx = 0;
  for (int i = 0; i < T[u].size(); i++) {
   int v = T[u][i];
   if (v == p) continue;
   hld(v, u, T);
-
   if (sz[v] > mx) mx = sz[v], eld = i;
   sz[u] += sz[v];
  }
  swap(T[u][0], T[u][eld]);
 }
-
 LL climbQuery(int u, int g) {
  LL ans = -INF;
  while (1) {
   int _u = nxt[u];
   if (isAncestor(g, _u)) _u = g;
   ans = max(ans, rmq ::query(st[_u], st[u]));
-
   if (_u == g) break;
   u = anc[0][_u];
  }
  return ans;
 }
-
 LL pathQuery(int u, int v) {
  int g = lca(u, v);
  return max(climbQuery(u, g), climbQuery(v, g));
 }
-
 void init(int u, Tree &T) {
  int n = T.size();
  anc[0][u] = nxt[u] = u;
@@ -1715,15 +1755,13 @@ void init(int u, Tree &T) {
  hld(u, u, T);
  tour(u, u, T);
  initLifting(n);
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{SCC}
 \begin{lstlisting}
 vector<int> order, comp, idx;
 vector<bool> vis;
 vector<vector<int>> comps;
 Graph dag;
-
 void dfs1(int u, Graph &G, string s = "") {
  vis[u] = 1;
  for (int e : G[u]) {
@@ -1741,20 +1779,16 @@ void dfs2(int u, Graph &R) {
   if (idx[v] == -1) dfs2(v, R);
  }
 }
-
 void init(Graph &G) {
  int n = G.n;
  vis.assign(n, 0);
  idx.assign(n, -1);
-
  for (int i = 0; i < n; i++) {
   if (!vis[i]) dfs1(i, G);
  }
  reverse(order.begin(), order.end());
-
  Graph R(n);
  for (auto &e : G.edges) R.addEdge(e.v, e.u, 0);
-
  for (int u : order) {
   if (idx[u] != -1) continue;
   comp.clear();
@@ -1762,14 +1796,11 @@ void init(Graph &G) {
   comps.push_back(comp);
  }
 }
-
 Graph &createDAG(Graph &G) {
  int sz = comps.size();
  dag = Graph(sz);
-
  vector<bool> taken(sz);
  vector<int> cur;
-
  for (int i = 0; i < sz; i++) {
   cur.clear();
   taken[i] = 1;
@@ -1786,8 +1817,7 @@ Graph &createDAG(Graph &G) {
   for (int j : cur) taken[j] = 0;
  }
  return dag;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Centroid Decompose}
 \begin{lstlisting}
 namespace ct {
@@ -1795,7 +1825,6 @@ int par[N], cnt[N], cntp[N];
 LL sum[N], sump[N];
 void activate(int u) {
  int v = u, _u = u;
-
  ans += sum[u];
  cnt[u]++;
  while (par[u] != -1) {
@@ -1803,13 +1832,10 @@ void activate(int u) {
   LL d = ta ::dis(_u, u);
   ans += sum[u] - sump[v];
   ans += d * (cnt[u] - cntp[v]);
-
   sum[u] += d;
   cnt[u]++;
-
   sump[v] += d;
   cntp[v]++;
-
   v = u;
  }
 }
@@ -1817,7 +1843,6 @@ void activate(int u) {
 namespace ctrd {
 int sz[N];
 bool blk[N];
-
 int szCalc(Tree &T, int u, int p = -1) {
  sz[u] = 1;
  for (int v : T[u]) {
@@ -1833,19 +1858,16 @@ int getCentroid(Tree &T, int u, int s, int p = -1) {
  }
  return u;
 }
-
 void decompose(Tree &T, int u, int p = -1) {
  szCalc(T, u);
  u = getCentroid(T, u, sz[u]);
  ct ::par[u] = p;
-
  blk[u] = 1;
  for (int v : T[u]) {
   if (!blk[v]) decompose(T, v, u);
  }
 }
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Euler Tour on Edge}
 \begin{lstlisting}
 // for simplicity, G[idx] contains the adjacency list of a node
@@ -1875,7 +1897,6 @@ namespace lca1 {
 int st[N], lvl[N];
 int tbl[B][2 * N];
 int t = 0;
-
 void dfs(int u, int p, Tree &T) {
  st[u] = t;
  tbl[0][t++] = u;
@@ -1889,7 +1910,6 @@ void dfs(int u, int p, Tree &T) {
 int low(int u, int v) {
  return make_pair(lvl[u], u) < make_pair(lvl[v], v) ? u : v;
 }
-
 void makeTable(int n) {
  int m = 2 * n - 1;
  for(int b = 1; b < B; b++) {
@@ -1898,7 +1918,6 @@ void makeTable(int n) {
   }
  }
 }
-
 int lca(int u, int v) {
  int l = st[u], r = st[v];
  if(l > r) swap(l, r);
@@ -1915,7 +1934,6 @@ void init(int root, Tree &T) {
 namespace vt {
 int st[N], en[N], t;
 vector <int> adj[N];
-
 void dfs(int u, int p, Tree &T) {
  st[u] = t++;
  for(int v: T[u]) if(v != p) dfs(v, u, T);
@@ -1927,7 +1945,6 @@ bool comp(int u, int v) {
 bool isAncestor(int u, int p) {
  return st[p] <= st[u] and en[u] <= en[p];
 }
-
 void construct(vector <int> &nodes) {
  sort(nodes.begin(), nodes.end(), comp);
  int n = nodes.size();
@@ -1951,7 +1968,6 @@ void clear(vector <int> &nodes) {
    adj[u].clear();
  }
 }
-
 void init(int root, Tree &T) {
  lca1 :: init(root, T);
  t = 0;
@@ -1967,7 +1983,6 @@ void init(int root, Tree &T) {
 // add_edge(old sink, old src, inf)
 //  if (sum of lower bound == flow) then demand satisfied
 // flow in every edge i = demand[i] + e.flow
-
 using Ti = long long;
 const Ti INF = 1LL << 60;
 struct edge {
@@ -2151,8 +2166,7 @@ void init(graph &G) {
  }
  if (id[0] == -1)  // corner - 1
   id[0] = tree.addNode();
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Bridge Tree}
 \begin{lstlisting}
 vector<vector<int>> comps;
@@ -2160,7 +2174,6 @@ vector<int> depth, low, id;
 stack<int> st;
 vector<Edge> bridges;
 Graph tree;
-
 void dfs(int u, Graph &G, int ed = -1, int d = 0) {
  low[u] = depth[u] = d;
  st.push(u);
@@ -2169,7 +2182,6 @@ void dfs(int u, Graph &G, int ed = -1, int d = 0) {
   int v = G(e).to(u);
   if (depth[v] == -1) dfs(v, G, e, d + 1);
   low[u] = min(low[u], low[v]);
-
   if (low[v] <= depth[u]) continue;
   bridges.emplace_back(u, v);
   comps.emplace_back();
@@ -2190,15 +2202,13 @@ Graph &createTree() {
  for (auto &[l, r] : bridges) tree.addEdge(id[l], id[r]);
  return tree;
 }
-
 void init(Graph &G) {
  int n = G.n;
  depth.assign(n, -1), id.assign(n, -1), low.resize(n);
  for (int i = 0; i < n; i++) {
   if (depth[i] == -1) dfs(i, G);
  }
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Tree Isomorphism}
 \begin{lstlisting}
 mp["01"] = 1;
@@ -2214,7 +2224,6 @@ int dfs(int u, int p) {
   }
  }
  if (!cnt) return 1;
-
  sort(vs.begin(), vs.end());
  string s = "0";
  for (auto i : vs) s += to_string(i);
@@ -2239,8 +2248,7 @@ void init() {
 }
 LL C(int n, int r) {
  return (r < 0 or r > n) ? 0 : (LL)fact[n] * inv_fact[r] % mod * inv_fact[n - r] % mod;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Linear Sieve}
 \begin{lstlisting}
 const int N = 1e7;
@@ -2275,9 +2283,7 @@ void init() {
    }
   }
  }
-}
-
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Pollard Rho}
 \begin{lstlisting}
 LL mul(LL a, LL b, LL mod) {
@@ -2331,8 +2337,27 @@ map<LL, int> factorize(LL n) {
  };
  _factor(n, _factor);
  return res;
-}
-\end{lstlisting}
+}\end{lstlisting}
+\subsection{Fraction}
+\begin{lstlisting}
+template <class T = __int128>
+struct Fraction {
+ T n, d; // undefined == (1, 0)
+ static T g(T a, T b) { return b ? g(b, a % b) : (a < 0 ? -a : a); }
+ Fraction(T n = 0, T d = 1) : n(n), d(d) {
+  if (!d) { this->n = 1; return; }
+  T k = g(n, d);
+  this->n = n / k; this->d = d / k;
+  if (this->d < 0) this->n = -this->n, this->d = -this->d;
+ }
+ bool undef() const { return d == 0; }
+ Fraction operator+(Fraction o) const { return {n * o.d + o.n * d, d * o.d}; }
+ Fraction operator-(Fraction o) const { return {n * o.d - o.n * d, d * o.d}; }
+ Fraction operator*(Fraction o) const { return {n * o.n, d * o.d}; }
+ Fraction operator/(Fraction o) const { return {n * o.d, d * o.n}; }
+ bool operator==(Fraction o) const { return n == o.n && d == o.d; }
+ bool operator<(Fraction o) const { return n * o.d < o.n * d; }
+};\end{lstlisting}
 \subsection{Chinese Remainder Theorem}
 \begin{lstlisting}
 // given a, b will find solutions for
@@ -2355,8 +2380,7 @@ PLL CRT(vector<PLL> &v) {
   V = (V % M + M) % M;
  }
  return make_pair(V, M);
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Mobius Function}
 \begin{lstlisting}
 const int N = 1e6 + 5;
@@ -2368,15 +2392,12 @@ void mobius() {
   if (mob[i]) {
    for (int j = i + i; j < N; j += i) mob[j] -= mob[i];
   }
-}
-
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{FFT}
 \begin{lstlisting}
 using CD = complex<double>;
 typedef long long LL;
 const double PI = acos(-1.0L);
-
 int N;
 vector<int> perm;
 vector<CD> wp[2];
@@ -2472,13 +2493,11 @@ vector<LL> anyMod(const vector<LL> &a, const vector<LL> &b) {
   ans[i] = ((left % M) * B * B + (mid % M) * B + right) % M;
  }
  return ans;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{NTT}
 \begin{lstlisting}
 const LL N = 1 << 18;
 const LL MOD = 786433;
-
 vector<LL> P[N];
 LL rev[N], w[N | 1], a[N], b[N], inv_n, g;
 LL Pow(LL b, LL p) {
@@ -2537,22 +2556,18 @@ vector<LL> mul(vector<LL> p, vector<LL> q) {
  LL t = n + m - 1, sz = 1;
  while (sz < t) sz <<= 1;
  prepare(sz);
-
  for (LL i = 0; i < n; i++) a[i] = p[i];
  for (LL i = 0; i < m; i++) b[i] = q[i];
  for (LL i = n; i < sz; i++) a[i] = 0;
  for (LL i = m; i < sz; i++) b[i] = 0;
-
  NTT(a, sz);
  NTT(b, sz);
  for (LL i = 0; i < sz; i++) a[i] = (a[i] * b[i]) % MOD;
  NTT(a, sz, 1);
-
  vector<LL> c(a, a + sz);
  while (c.size() && c.back() == 0) c.pop_back();
  return c;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{WalshHadamard}
 \begin{lstlisting}
 #include <bits/stdc++.h>
@@ -2562,7 +2577,6 @@ typedef long long LL;
 // #define bitwiseAND 2
 // #define bitwiseOR 3
 const LL MOD = 30011;
-
 LL BigMod(LL b, LL p) {
  LL ret = 1;
  while (p > 0) {
@@ -2574,22 +2588,18 @@ LL BigMod(LL b, LL p) {
  }
  return ret % MOD;
 }
-
 void FWHT(vector<LL>& p, bool inverse) {
  LL n = p.size();
  assert((n & (n - 1)) == 0);
-
  for (LL len = 1; 2 * len <= n; len <<= 1) {
   for (LL i = 0; i < n; i += len + len) {
    for (LL j = 0; j < len; j++) {
     LL u = p[i + j];
     LL v = p[i + len + j];
-
 #ifdef bitwiseXOR
     p[i + j] = (u + v) % MOD;
     p[i + len + j] = (u - v + MOD) % MOD;
 #endif  // bitwiseXOR
-
 #ifdef bitwiseAND
     if (!inverse) {
      p[i + j] = v % MOD;
@@ -2599,7 +2609,6 @@ void FWHT(vector<LL>& p, bool inverse) {
      p[i + len + j] = u % MOD;
     }
 #endif  // bitwiseAND
-
 #ifdef bitwiseOR
     if (!inverse) {
      p[i + j] = u + v;
@@ -2612,7 +2621,6 @@ void FWHT(vector<LL>& p, bool inverse) {
    }
   }
  }
-
 #ifdef bitwiseXOR
  if (inverse) {
   LL val = BigMod(n, MOD - 2);  // Option 2: Exclude
@@ -2622,8 +2630,7 @@ void FWHT(vector<LL>& p, bool inverse) {
   }
  }
 #endif  // bitwiseXOR
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Berlekamp Massey}
 \begin{lstlisting}
 struct berlekamp_massey { // for linear recursion
@@ -2698,9 +2705,7 @@ void solve() {
  int n;
  cin >> n;
  cout << rec.work(v, n - 1) << endl;
-}
-
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Lagrange}
 \begin{lstlisting}
 // p is a polynomial with n points.
@@ -2723,27 +2728,20 @@ LL Lagrange(vector<LL> &p, LL x) {
   ret = (ret + L * p[i]) % MOD;
  }
  return ret;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Shanks' Baby Step, Giant Step}
 \begin{lstlisting}
 // Finds a^x = b (mod p)
-
 LL bigmod(LL b, LL p, LL m) {}
-
 LL babyStepGiantStep(LL a, LL b, LL p) {
  LL i, j, c, sq = sqrt(p);
  map<LL, LL> babyTable;
-
  for (j = 0, c = 1; j <= sq; j++, c = (c * a) % p) babyTable[c] = j;
-
  LL giant = bigmod(a, sq * (p - 2), p);
-
  for (i = 0, c = 1; i <= sq; i++, c = (c * giant) % p) {
   if (babyTable.find((c * b) % p) != babyTable.end())
    return i * sq + babyTable[(c * b) % p];
  }
-
  return -1;
 }
 \end{lstlisting}
@@ -2850,7 +2848,6 @@ int main() {
 // define +, -, * for (PLL, LL) and (PLL, PLL), % for (PLL, PLL);
 PLL base(1949313259, 1997293877);
 PLL mod(2091573227, 2117566807);
-
 PLL power(PLL a, LL p) {
  PLL ans = PLL(1, 1);
  for(; p; p >>= 1, a = a * a % mod) {
@@ -2858,12 +2855,10 @@ PLL power(PLL a, LL p) {
  }
  return ans;
 }
-
 PLL inverse(PLL a) { return power(a, (mod.ff - 1) * (mod.ss - 1) - 1); }
 PLL inv_base = inverse(base);
 PLL val;
 vector<PLL> P;
-
 void hash_init(int n) {
  P.resize(n + 1);
  P[0] = PLL(1, 1);
@@ -2922,8 +2917,7 @@ struct hashlist {
  PLL concat_reverse_hash(int l1, int r1, int l2, int r2) {
   return concat(reverse_hash(l2, r2), reverse_hash(l1, r1), r1 - l1 + 1);
  }
-};
-\end{lstlisting}
+};\end{lstlisting}
 \subsection{Manacher's}
 \begin{lstlisting}
 vector<int> d1(n);
@@ -2941,8 +2935,7 @@ for (int i = 0, l = 0, r = -1; i < n; i++) {
  while (0 <= i - k - 1 && i + k < n && s[i - k - 1] == s[i + k]) k++;
  d2[i] = k--;
  if (i + k > r) l = i - k - 1, r = i + k;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Suffix Array}
 \begin{lstlisting}
 vector<VI> c;
@@ -2950,23 +2943,18 @@ VI sort_cyclic_shifts(const string &s) {
  int n = s.size();
  const int alphabet = 256;
  VI p(n), cnt(alphabet, 0);
-
  c.clear();
  c.emplace_back();
  c[0].resize(n);
-
  for (int i = 0; i < n; i++) cnt[s[i]]++;
  for (int i = 1; i < alphabet; i++) cnt[i] += cnt[i - 1];
  for (int i = 0; i < n; i++) p[--cnt[s[i]]] = i;
-
  c[0][p[0]] = 0;
  int classes = 1;
-
  for (int i = 1; i < n; i++) {
   if (s[p[i]] != s[p[i - 1]]) classes++;
   c[0][p[i]] = classes - 1;
  }
-
  VI pn(n), cn(n);
  cnt.resize(n);
  for (int h = 0; (1 << h) < n; h++) {
@@ -2979,10 +2967,8 @@ VI sort_cyclic_shifts(const string &s) {
   for (int i = 0; i < n; i++) cnt[c[h][pn[i]]]++;
   for (int i = 1; i < classes; i++) cnt[i] += cnt[i - 1];
   for (int i = n - 1; i >= 0; i--) p[--cnt[c[h][pn[i]]]] = pn[i];
-
   cn[p[0]] = 0;
   classes = 1;
-
   for (int i = 1; i < n; i++) {
    PII cur = {c[h][p[i]], c[h][(p[i] + (1 << h)) % n]};
    PII prev = {c[h][p[i - 1]], c[h][(p[i - 1] + (1 << h)) % n]};
@@ -3003,7 +2989,6 @@ VI suffix_array_construction(string s) {
 int suffixLCP(int i, int j) {
  assert(i != j);
  int log_n = c.size() - 1;
-
  int ans = 0;
  for (int k = log_n; k >= 0; k--) {
   if (c[k][i] == c[k][j]) {
@@ -3014,14 +2999,11 @@ int suffixLCP(int i, int j) {
  }
  return ans;
 }
-
 VI lcp_construction(const string &s, const VI &sa) {
  int n = s.size();
  VI rank(n, 0);
  VI lcp(n - 1, 0);
-
  for (int i = 0; i < n; i++) rank[sa[i]] = i;
-
  for (int i = 0, k = 0; i < n; i++, k -= (k != 0)) {
   if (rank[i] == n - 1) {
    k = 0;
@@ -3032,8 +3014,7 @@ VI lcp_construction(const string &s, const VI &sa) {
   lcp[rank[i]] = k;
  }
  return lcp;
-}
-\end{lstlisting}
+}\end{lstlisting}
 \subsection{Z Algo}
 \begin{lstlisting}
 vector<int> calcz(string s) {

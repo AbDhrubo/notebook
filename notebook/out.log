@@ -1,4 +1,4 @@
-This is LuaHBTeX, Version 1.14.0 (TeX Live 2022/dev/Debian)  (format=lualatex 2026.10.21)  18 DEC 2026 17:58
+This is LuaHBTeX, Version 1.14.0 (TeX Live 2022/dev/Debian)  (format=lualatex 2026.10.21)  18 DEC 2026 18:40
  restricted system commands enabled.
 **out.tex
 (./out.tex
@@ -1037,18 +1037,18 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `out.out' has not changed.
-(rerunfilecheck)             Checksum: 8AF3D99B8E9CFAA7F93E398D741C8F76;8656.
+(rerunfilecheck)             Checksum: DBD72EEDBE33A5C6794039076B5ABDEB;8802.
 )
 
 Here is how much of LuaTeX's memory you used:
- 20704 strings out of 477805
- 2843063,953878 words of node,token memory allocated
+ 20758 strings out of 477805
+ 2843043,953878 words of node,token memory allocated
  672 words of node memory still in use:
    7 hlist, 2 vlist, 2 rule, 2 glue, 4 kern, 1 glyph, 55 attribute, 59 glue_spec
 , 29 attribute_list, 1 write nodes
-   avail lists: 1:3,2:37597,3:1083,4:66192,5:53043,6:308,7:79028,8:291,9:133141,
+   avail lists: 1:2,2:37597,3:1099,4:66192,5:53043,6:308,7:79419,8:291,9:133141,
 10:51,11:5060
- 37748 multiletter control sequences out of 65536+600000
+ 37757 multiletter control sequences out of 65536+600000
  41 fonts using 6557407 bytes
  68i,12n,119p,557b,1415s stack positions out of 5000i,500n,10000p,200000b,80000s
 </usr/share/texmf/fonts/opentype/public/lm/lmroman8-regular.otf></usr/share/font
@@ -1065,10 +1065,10 @@ re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-d
 ist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fon
 ts/type1/public/amsfonts/cm/cmsy8.pfb>
-Output written on out.pdf (25 pages, 451238 bytes).
+Output written on out.pdf (25 pages, 455078 bytes).
 
-PDF statistics: 3625 PDF objects out of 4296 (max. 8388607)
- 3532 compressed objects within 36 object streams
- 3042 named destinations out of 3580 (max. 131072)
- 553 words of extra memory for PDF output out of 10000 (max. 100000000)
+PDF statistics: 3676 PDF objects out of 4296 (max. 8388607)
+ 3583 compressed objects within 36 object streams
+ 3087 named destinations out of 3580 (max. 131072)
+ 561 words of extra memory for PDF output out of 10000 (max. 100000000)
 
